@@ -1,0 +1,255 @@
+<div class="min-h-screen p-4 md:p-6 lg:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <app-jira-nav-tabs
+      title="Solicitud de Cambios"
+      subtitle="Tipo de solicitud Jira 20 · Solicita mejoras, mantenimiento o nuevas funcionalidades."
+      [usingFallback]="usingFallback()"
+    ></app-jira-nav-tabs>
+
+    @if (createdTicket()) {
+      <app-jira-ticket-success
+        [ticket]="createdTicket()"
+        (createAnother)="startNewRequest()"
+      ></app-jira-ticket-success>
+    }
+
+    @if (errorMessage(); as error) {
+      <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-start gap-2">
+        <i class="ph ph-x-circle text-lg shrink-0 mt-0.5"></i>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="bg-white rounded-xl border border-[var(--color-border-stroke)] shadow-sm p-6 space-y-5"
+    >
+      <div class="border-b border-gray-100 pb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Detalles del cambio</h2>
+        <p class="text-xs text-gray-500 mt-1">
+          Los campos marcados con <span class="text-danger font-semibold">*</span> son obligatorios.
+        </p>
+      </div>
+
+      <!-- Descripción (summary) -->
+      <div class="flex flex-col gap-1">
+        <label for="change-summary" class="text-sm font-medium text-gray-700">
+          Descripción <span class="text-danger">*</span>
+        </label>
+        <input
+          id="change-summary"
+          type="text"
+          formControlName="summary"
+          placeholder="Ej. Agregar filtro por método de pago en reportes"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        />
+        <p class="text-xs text-gray-500">Explica brevemente el cambio que quieres solicitar.</p>
+        @if (isInvalid('summary')) {
+          <p class="text-xs text-danger">La descripción breve del cambio es obligatoria.</p>
+        }
+      </div>
+
+      <!-- Selects obligatorios -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="change-modulo" class="text-sm font-medium text-gray-700">
+            Módulo Afectado <span class="text-danger">*</span>
+          </label>
+          <select
+            id="change-modulo"
+            formControlName="moduloAfectado"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar módulo</option>
+            @for (item of catalog().modulosAfectados; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('moduloAfectado')) {
+            <p class="text-xs text-danger">Selecciona el módulo afectado.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="change-prioridad" class="text-sm font-medium text-gray-700">
+            Prioridad del Cambio <span class="text-danger">*</span>
+          </label>
+          <select
+            id="change-prioridad"
+            formControlName="prioridadCambio"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar prioridad</option>
+            @for (item of catalog().prioridadesCambio; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('prioridadCambio')) {
+            <p class="text-xs text-danger">Selecciona la prioridad del cambio.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="change-razon" class="text-sm font-medium text-gray-700">
+            Razón del Cambio <span class="text-danger">*</span>
+          </label>
+          <select
+            id="change-razon"
+            formControlName="razonCambio"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar razón</option>
+            @for (item of catalog().razonesCambio; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('razonCambio')) {
+            <p class="text-xs text-danger">Selecciona la razón del cambio.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="change-impacto" class="text-sm font-medium text-gray-700">
+            Impacto <span class="text-danger">*</span>
+          </label>
+          <select
+            id="change-impacto"
+            formControlName="impacto"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar impacto</option>
+            @for (item of catalog().impactos; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('impacto')) {
+            <p class="text-xs text-danger">Selecciona el impacto.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="change-urgencia" class="text-sm font-medium text-gray-700">
+            Urgencia <span class="text-danger">*</span>
+          </label>
+          <select
+            id="change-urgencia"
+            formControlName="urgencia"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar urgencia</option>
+            @for (item of catalog().urgencias; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('urgencia')) {
+            <p class="text-xs text-danger">Selecciona la urgencia.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Plan de implementación y Plan de Pruebas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="change-plan-impl" class="text-sm font-medium text-gray-700">
+            Plan de implementación
+          </label>
+          <textarea
+            id="change-plan-impl"
+            rows="4"
+            formControlName="planImplementacion"
+            placeholder="Describe las tareas técnicas o pasos de despliegue..."
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="change-plan-pruebas" class="text-sm font-medium text-gray-700">
+            Plan de Pruebas
+          </label>
+          <textarea
+            id="change-plan-pruebas"
+            rows="4"
+            formControlName="planPruebas"
+            placeholder="Describe los criterios y pruebas de verificación..."
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Fechas de desarrollo -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="change-fecha-inicio" class="text-sm font-medium text-gray-700">
+            Fecha de Inicio del Desarrollo
+          </label>
+          <input
+            id="change-fecha-inicio"
+            type="datetime-local"
+            formControlName="fechaInicioDesarrollo"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="change-fecha-fin" class="text-sm font-medium text-gray-700">
+            Fecha de Fin del Desarrollo
+          </label>
+          <input
+            id="change-fecha-fin"
+            type="datetime-local"
+            formControlName="fechaFinDesarrollo"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          />
+          @if (form.hasError('dateRangeInvalid') && (form.controls.fechaFinDesarrollo.touched || form.controls.fechaFinDesarrollo.dirty)) {
+            <p class="text-xs text-danger">
+              La fecha de fin del desarrollo no puede ser anterior a la fecha de inicio.
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Archivos adjuntos -->
+      <app-jira-file-upload
+        label="Archivos Adjuntos"
+        hint="Adjunta especificaciones, mockups o documentación técnica de respaldo."
+        [(files)]="selectedFiles"
+        [disabled]="submitting()"
+      ></app-jira-file-upload>
+
+      <!-- Solicitar en nombre de -->
+      <div class="flex flex-col gap-1">
+        <label for="change-behalf" class="text-sm font-medium text-gray-700">
+          Solicitar en nombre de (opcional)
+        </label>
+        <input
+          id="change-behalf"
+          type="text"
+          formControlName="raiseOnBehalfOf"
+          placeholder="correo@hbsgool.pe o accountId de Jira"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-gray-100">
+        <app-button type="button" variant="neutral" [disabled]="submitting()" (click)="resetForm()">
+          Limpiar
+        </app-button>
+        <app-button type="submit" variant="primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enviando solicitud...' : 'Enviar Solicitud de Cambio' }}
+        </app-button>
+      </div>
+    </form>
+  </div>
+</div>

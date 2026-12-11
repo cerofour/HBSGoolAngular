@@ -9,7 +9,7 @@ import { Reservation, ReservationForAdmin, ReservationForm, ReservationResult } 
 })
 export class ReservationService {
   private http = inject(HttpClient);
-  private apiURLBASE = 'http://20.42.109.216:8080/api/reservaciones'
+  private apiURLBASE = 'http://localhost:8080/api/reservaciones'
 
   //ROLE: USER
   getRerservationsUser(

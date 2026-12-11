@@ -1,0 +1,175 @@
+<div class="min-h-screen p-4 md:p-6 lg:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <app-jira-nav-tabs
+      title="Reporte de Incidencias"
+      subtitle="Tipo de solicitud Jira 19 · Registra fallos o errores detectados en HBSGool."
+      [usingFallback]="usingFallback()"
+    ></app-jira-nav-tabs>
+
+    @if (createdTicket()) {
+      <app-jira-ticket-success
+        [ticket]="createdTicket()"
+        (createAnother)="startNewRequest()"
+      ></app-jira-ticket-success>
+    }
+
+    @if (errorMessage(); as error) {
+      <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-start gap-2">
+        <i class="ph ph-x-circle text-lg shrink-0 mt-0.5"></i>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="bg-white rounded-xl border border-[var(--color-border-stroke)] shadow-sm p-6 space-y-5"
+    >
+      <div class="border-b border-gray-100 pb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Detalles de la incidencia</h2>
+        <p class="text-xs text-gray-500 mt-1">
+          Los campos marcados con <span class="text-danger font-semibold">*</span> son obligatorios.
+        </p>
+      </div>
+
+      <!-- Descripción breve (summary) -->
+      <div class="flex flex-col gap-1">
+        <label for="incident-summary" class="text-sm font-medium text-gray-700">
+          Descripción <span class="text-danger">*</span>
+        </label>
+        <input
+          id="incident-summary"
+          type="text"
+          formControlName="summary"
+          placeholder="Ej. Error al confirmar pago con Yape"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        />
+        <p class="text-xs text-gray-500">Explica brevemente el problema que estás teniendo.</p>
+        @if (isInvalid('summary')) {
+          <p class="text-xs text-danger">La descripción breve es obligatoria.</p>
+        }
+      </div>
+
+      <!-- Pasos para replicar el error (description) -->
+      <div class="flex flex-col gap-1">
+        <label for="incident-description" class="text-sm font-medium text-gray-700">
+          Pasos para replicar el error <span class="text-danger">*</span>
+        </label>
+        <textarea
+          id="incident-description"
+          rows="5"
+          formControlName="description"
+          placeholder="1. Ingresar al módulo...&#10;2. Seleccionar...&#10;Navegador y rol:"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        ></textarea>
+        <p class="text-xs text-gray-500">
+          Explica cómo podemos replicar el problema, paso a paso de manera detallada. Adjunta también información de tu navegador y rol de usuario.
+        </p>
+        @if (isInvalid('description')) {
+          <p class="text-xs text-danger">Los pasos para replicar el error son obligatorios.</p>
+        }
+      </div>
+
+      <!-- Módulo Afectado, Urgencia, Impacto -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="incident-modulo" class="text-sm font-medium text-gray-700">
+            Módulo Afectado <span class="text-danger">*</span>
+          </label>
+          <select
+            id="incident-modulo"
+            formControlName="moduloAfectado"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar módulo</option>
+            @for (item of catalog().modulosAfectados; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          <p class="text-xs text-gray-500">Ej. "Reservaciones"</p>
+          @if (isInvalid('moduloAfectado')) {
+            <p class="text-xs text-danger">Selecciona el módulo afectado.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="incident-urgencia" class="text-sm font-medium text-gray-700">
+            Urgencia <span class="text-danger">*</span>
+          </label>
+          <select
+            id="incident-urgencia"
+            formControlName="urgencia"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar urgencia</option>
+            @for (item of catalog().urgencias; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('urgencia')) {
+            <p class="text-xs text-danger">Selecciona la urgencia.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="incident-impacto" class="text-sm font-medium text-gray-700">
+            Impacto <span class="text-danger">*</span>
+          </label>
+          <select
+            id="incident-impacto"
+            formControlName="impacto"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar impacto</option>
+            @for (item of catalog().impactos; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('impacto')) {
+            <p class="text-xs text-danger">Selecciona el impacto.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Archivos adjuntos -->
+      <app-jira-file-upload
+        label="Adjunta archivos relevantes"
+        hint="Incluye capturas de pantalla que puedan facilitar la solución."
+        [(files)]="selectedFiles"
+        [disabled]="submitting()"
+      ></app-jira-file-upload>
+
+      <!-- Solicitar en nombre de -->
+      <div class="flex flex-col gap-1">
+        <label for="incident-behalf" class="text-sm font-medium text-gray-700">
+          Solicitar en nombre de (opcional)
+        </label>
+        <input
+          id="incident-behalf"
+          type="text"
+          formControlName="raiseOnBehalfOf"
+          placeholder="correo@hbsgool.pe o accountId de Jira"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        />
+        <p class="text-xs text-gray-500">
+          Déjalo vacío para registrar la solicitud con la cuenta configurada en Jira.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-gray-100">
+        <app-button type="button" variant="neutral" [disabled]="submitting()" (click)="resetForm()">
+          Limpiar
+        </app-button>
+        <app-button type="submit" variant="primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enviando reporte...' : 'Enviar Reporte de Incidencia' }}
+        </app-button>
+      </div>
+    </form>
+  </div>
+</div>

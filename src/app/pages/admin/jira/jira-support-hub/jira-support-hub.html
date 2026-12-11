@@ -1,0 +1,247 @@
+<div class="min-h-screen p-4 md:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <app-jira-nav-tabs
+      title="Mesa de Ayuda TI (Jira Service Management)"
+      subtitle="Registra incidencias, solicitudes de cambio y caídas del sistema o consulta el estado de tickets enviados."
+      [usingFallback]="usingFallback()"
+    ></app-jira-nav-tabs>
+
+    <!-- Accesos a los 3 formularios -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      @for (card of quickCards; track card.route) {
+        <a
+          [routerLink]="card.route"
+          [class]="'group bg-white rounded-xl border border-[var(--color-border-stroke)] shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between ' + card.accentClass"
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <i [class]="card.iconClass + ' text-2xl'"></i>
+              <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                Tipo {{ card.requestTypeId }}
+              </span>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800 group-hover:text-primary transition-colors">
+              {{ card.title }}
+            </h2>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              {{ card.description }}
+            </p>
+          </div>
+
+          <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+            <span>Abrir formulario</span>
+            <i class="ph ph-arrow-right transition-transform group-hover:translate-x-1"></i>
+          </div>
+        </a>
+      }
+    </div>
+
+    <!-- Listado y búsqueda de solicitudes -->
+    <section class="bg-white rounded-xl border border-[var(--color-border-stroke)] shadow-sm p-6 space-y-4">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800">Solicitudes registradas</h2>
+          <p class="text-xs text-gray-500">
+            Consulta los tickets recientes en Jira Service Desk o busca uno por su clave (ej. HBS-10).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              [ngModel]="searchKey()"
+              (ngModelChange)="searchKey.set($event)"
+              (keyup.enter)="lookupByKey()"
+              placeholder="Buscar clave (ej. HBS-10)"
+              class="w-48 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder-gray-400
+                     focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+            />
+            <app-button
+              type="button"
+              variant="secondary"
+              [disabled]="searchingKey() || !searchKey().trim()"
+              (click)="lookupByKey()"
+            >
+              {{ searchingKey() ? 'Buscando...' : 'Buscar' }}
+            </app-button>
+          </div>
+
+          <app-button type="button" variant="neutral" [disabled]="loading()" (click)="loadRequests()">
+            <i class="ph ph-arrows-clockwise mr-1"></i>
+            Actualizar
+          </app-button>
+        </div>
+      </div>
+
+      @if (listError(); as error) {
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {{ error }}
+        </div>
+      } @else if (loading()) {
+        <div class="py-10 text-center text-sm text-gray-500">
+          Cargando solicitudes de Jira...
+        </div>
+      } @else if (!requestsPage()?.values?.length) {
+        <div class="py-10 text-center text-sm text-gray-500">
+          No se encontraron solicitudes registradas en este Service Desk.
+        </div>
+      } @else {
+        <app-table>
+          <ng-container table-header>
+            <tr>
+              <th class="px-4 py-3 font-medium">Clave</th>
+              <th class="px-4 py-3 font-medium">Tipo</th>
+              <th class="px-4 py-3 font-medium">Descripción</th>
+              <th class="px-4 py-3 font-medium">Estado</th>
+              <th class="px-4 py-3 font-medium">Creado</th>
+              <th class="px-4 py-3 font-medium text-right">Acciones</th>
+            </tr>
+          </ng-container>
+          <ng-container table-body>
+            @for (ticket of requestsPage()?.values ?? []; track ticket.issueKey) {
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold text-primary whitespace-nowrap">
+                  {{ ticket.issueKey }}
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  {{ getRequestTypeLabel(ticket.requestTypeId) }}
+                </td>
+                <td class="px-4 py-3 max-w-md truncate">
+                  {{ getTicketSummary(ticket) }}
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <app-badge
+                    [label]="ticket.currentStatus?.status ?? 'Sin estado'"
+                    [variant]="getStatusBadgeVariant(ticket.currentStatus?.statusCategory)"
+                  ></app-badge>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-gray-500">
+                  {{ ticket.createdDate?.friendly ?? ticket.createdDate?.jira ?? '-' }}
+                </td>
+                <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                  <button
+                    type="button"
+                    class="text-sm font-medium text-primary hover:underline cursor-pointer"
+                    (click)="openDetail(ticket)"
+                  >
+                    Ver detalle
+                  </button>
+                  @if (getTicketPortalUrl(ticket); as portalUrl) {
+                    <a
+                      [href]="portalUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-sm font-medium text-gray-600 hover:text-primary"
+                    >
+                      Portal
+                    </a>
+                  }
+                </td>
+              </tr>
+            }
+          </ng-container>
+        </app-table>
+
+        <div class="flex items-center justify-between pt-2 text-sm text-gray-600">
+          <span>Mostrando desde {{ start() + 1 }} ({{ requestsPage()?.size ?? 0 }} resultados)</span>
+          <div class="flex gap-2">
+            <app-button
+              type="button"
+              variant="neutral"
+              [disabled]="start() === 0 || loading()"
+              (click)="previousPage()"
+            >
+              Anterior
+            </app-button>
+            <app-button
+              type="button"
+              variant="neutral"
+              [disabled]="!!requestsPage()?.isLastPage || loading()"
+              (click)="nextPage()"
+            >
+              Siguiente
+            </app-button>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- Modal de detalle y adjuntos adicionales -->
+  <app-modal
+    #detailModal
+    [title]="selectedTicket() ? 'Detalle de solicitud ' + selectedTicket()!.issueKey : 'Detalle'"
+  >
+    @if (selectedTicket(); as ticket) {
+      <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+          <div>
+            <p class="text-xs text-gray-500">Tipo de solicitud</p>
+            <p class="font-semibold text-gray-900">{{ getRequestTypeLabel(ticket.requestTypeId) }}</p>
+          </div>
+          <app-badge
+            [label]="ticket.currentStatus?.status ?? 'Sin estado'"
+            [variant]="getStatusBadgeVariant(ticket.currentStatus?.statusCategory)"
+          ></app-badge>
+        </div>
+
+        @if (ticket.requestFieldValues?.length) {
+          <dl class="space-y-2 text-sm">
+            @for (field of ticket.requestFieldValues; track field.fieldId) {
+              <div class="rounded-md bg-gray-50 px-3 py-2">
+                <dt class="text-xs font-semibold text-gray-500">{{ field.label || field.fieldId }}</dt>
+                <dd class="text-gray-800 whitespace-pre-wrap break-words mt-0.5">
+                  {{ formatJiraFieldValue(field) }}
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+
+        <div class="border-t border-gray-200 pt-3 space-y-3">
+          <h4 class="text-sm font-semibold text-gray-800">Adjuntar archivos adicionales</h4>
+          <app-jira-file-upload
+            label=""
+            hint="Sube evidencias adicionales a este ticket."
+            [(files)]="extraFiles"
+            [disabled]="uploadingExtra()"
+          ></app-jira-file-upload>
+
+          <input
+            type="text"
+            [ngModel]="extraComment()"
+            (ngModelChange)="extraComment.set($event)"
+            placeholder="Comentario opcional para el adjunto"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+          />
+
+          <div class="flex items-center justify-between gap-2">
+            @if (getTicketPortalUrl(ticket); as portalUrl) {
+              <a
+                [href]="portalUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm font-medium text-primary hover:underline"
+              >
+                Abrir en Portal Jira
+              </a>
+            } @else {
+              <span></span>
+            }
+
+            <app-button
+              type="button"
+              variant="primary"
+              [disabled]="extraFiles().length === 0 || uploadingExtra()"
+              (click)="attachExtraFiles()"
+            >
+              {{ uploadingExtra() ? 'Adjuntando...' : 'Subir adjuntos' }}
+            </app-button>
+          </div>
+        </div>
+      </div>
+    }
+  </app-modal>
+</div>

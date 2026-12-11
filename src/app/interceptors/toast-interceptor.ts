@@ -5,7 +5,7 @@ import { throwError } from 'rxjs';
 import { ToastService } from '../services/toast/toast.service';
 
 const SILENT_ENDPOINTS = [
-  '/auth', '/api/reviews', '/api/cierre_cajero', '/api/sesion_cajero'
+  '/auth', '/api/reviews', '/api/cierre_cajero', '/api/sesion_cajero', '/api/jira'
 ];
 
 export const toastInterceptor: HttpInterceptorFn = (req, next) => {

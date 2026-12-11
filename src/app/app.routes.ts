@@ -39,6 +39,10 @@ import { Transacciones } from './pages/admin/cajero/transacciones/transacciones'
 import { CerrarSesionCajeroComponent } from './pages/admin/cajero/cerrarsesioncajero/cerrarsesioncajero.component';
 import { MisReservaciones } from './pages/usuario/mis-reservaciones/mis-reservaciones';
 import { BovedaPage } from './pages/admin/boveda-page/boveda-page';
+import { JiraSupportHubPage } from './pages/admin/jira/jira-support-hub/jira-support-hub';
+import { IncidentReportPage } from './pages/admin/jira/incident-report-page/incident-report-page';
+import { ChangeRequestPage } from './pages/admin/jira/change-request-page/change-request-page';
+import { AvailabilityReportPage } from './pages/admin/jira/availability-report-page/availability-report-page';
 
 export const routes: Routes = [
   {
@@ -178,6 +182,31 @@ export const routes: Routes = [
             path: ':reservacionId',
             component: ReservationDetails,
             data: { breadcrumb: reservationBreadcrumb },
+          },
+        ],
+      },
+      {
+        path: 'soporte',
+        data: { breadcrumb: 'Mesa de Ayuda' },
+        children: [
+          {
+            path: '',
+            component: JiraSupportHubPage,
+          },
+          {
+            path: 'incidencia',
+            component: IncidentReportPage,
+            data: { breadcrumb: 'Reporte de Incidencias' },
+          },
+          {
+            path: 'cambio',
+            component: ChangeRequestPage,
+            data: { breadcrumb: 'Solicitud de Cambios' },
+          },
+          {
+            path: 'disponibilidad',
+            component: AvailabilityReportPage,
+            data: { breadcrumb: 'Caída del Sistema' },
           },
         ],
       },

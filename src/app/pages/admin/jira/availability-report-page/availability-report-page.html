@@ -1,0 +1,152 @@
+<div class="min-h-screen p-4 md:p-6 lg:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <app-jira-nav-tabs
+      title="Reporte de Caída del Sistema"
+      subtitle="Tipo de solicitud Jira 23 · Notifica interrupciones totales o parciales de disponibilidad."
+      [usingFallback]="usingFallback()"
+    ></app-jira-nav-tabs>
+
+    @if (createdTicket()) {
+      <app-jira-ticket-success
+        [ticket]="createdTicket()"
+        (createAnother)="startNewRequest()"
+      ></app-jira-ticket-success>
+    }
+
+    @if (errorMessage(); as error) {
+      <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-start gap-2">
+        <i class="ph ph-x-circle text-lg shrink-0 mt-0.5"></i>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <!-- Aviso SLA (customfield_10045 en 23-Disponibilidad.txt) -->
+    <div class="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3.5 flex items-start gap-3">
+      <i class="ph ph-clock-countdown text-2xl text-amber-600 shrink-0 mt-0.5"></i>
+      <div class="text-sm">
+        <p class="font-semibold text-amber-900">Tiempo Estimado de Solución (SLA)</p>
+        <p class="text-amber-800">
+          Por defecto: <span class="font-medium">30 Minutos</span>. Este tiempo es gestionado automáticamente por Jira Service Management al registrar la caída.
+        </p>
+      </div>
+    </div>
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="bg-white rounded-xl border border-[var(--color-border-stroke)] shadow-sm p-6 space-y-5"
+    >
+      <div class="border-b border-gray-100 pb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Detalles de la indisponibilidad</h2>
+        <p class="text-xs text-gray-500 mt-1">
+          Los campos marcados con <span class="text-danger font-semibold">*</span> son obligatorios.
+        </p>
+      </div>
+
+      <!-- Descripción (summary) -->
+      <div class="flex flex-col gap-1">
+        <label for="availability-summary" class="text-sm font-medium text-gray-700">
+          Descripción <span class="text-danger">*</span>
+        </label>
+        <input
+          id="availability-summary"
+          type="text"
+          formControlName="summary"
+          placeholder="Ej. Caída total del servicio web / error 502 en pagos"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        />
+        @if (isInvalid('summary')) {
+          <p class="text-xs text-danger">La descripción es obligatoria.</p>
+        }
+      </div>
+
+      <!-- Módulo afectado (opcional), Urgencia, Impacto -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="availability-modulo" class="text-sm font-medium text-gray-700">
+            Módulo afectado
+          </label>
+          <select
+            id="availability-modulo"
+            formControlName="moduloAfectado"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Caída total (dejar vacío)</option>
+            @for (item of catalog().modulosAfectados; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          <p class="text-xs text-gray-500">
+            Selecciona qué módulo de la aplicación fue afectado. Dejar vacío si fue una caída total.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="availability-urgencia" class="text-sm font-medium text-gray-700">
+            Urgencia <span class="text-danger">*</span>
+          </label>
+          <select
+            id="availability-urgencia"
+            formControlName="urgencia"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar urgencia</option>
+            @for (item of catalog().urgencias; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('urgencia')) {
+            <p class="text-xs text-danger">Selecciona la urgencia.</p>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="availability-impacto" class="text-sm font-medium text-gray-700">
+            Impacto <span class="text-danger">*</span>
+          </label>
+          <select
+            id="availability-impacto"
+            formControlName="impacto"
+            class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900
+                   focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+          >
+            <option value="">Seleccionar impacto</option>
+            @for (item of catalog().impactos; track item.id) {
+              <option [value]="item.id">{{ item.label }}</option>
+            }
+          </select>
+          @if (isInvalid('impacto')) {
+            <p class="text-xs text-danger">Selecciona el impacto.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Solicitar en nombre de -->
+      <div class="flex flex-col gap-1">
+        <label for="availability-behalf" class="text-sm font-medium text-gray-700">
+          Solicitar en nombre de (opcional)
+        </label>
+        <input
+          id="availability-behalf"
+          type="text"
+          formControlName="raiseOnBehalfOf"
+          placeholder="correo@hbsgool.pe o accountId de Jira"
+          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400
+                 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 transition-colors duration-200"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-gray-100">
+        <app-button type="button" variant="neutral" [disabled]="submitting()" (click)="resetForm()">
+          Limpiar
+        </app-button>
+        <app-button type="submit" variant="danger" [disabled]="submitting()">
+          {{ submitting() ? 'Reportando caída...' : 'Reportar Caída del Sistema' }}
+        </app-button>
+      </div>
+    </form>
+  </div>
+</div>
