@@ -14,7 +14,7 @@ import { JiraService } from './jira.service';
 describe('JiraService', () => {
   let service: JiraService;
   let httpMock: HttpTestingController;
-  const baseUrl = 'http://localhost:8080/api/jira/requests';
+  const baseUrl = 'http://100.59.206.24:8081/api/jira/requests';
 
   beforeEach(() => {
     TestBed.configureTestingModule({

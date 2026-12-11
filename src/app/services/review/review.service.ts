@@ -9,7 +9,7 @@ import { Review } from '../../schemas/review';
 })
 export class ReviewService {
   private http = inject(HttpClient);
-  private apiURLBASE = 'http://localhost:8080/api/reviews';
+  private apiURLBASE = 'http://100.59.206.24:8081/api/reviews';
 
   /**
    * LISTADO PARA EL COMPONENTE ListadoReviews

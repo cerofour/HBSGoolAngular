@@ -39,7 +39,7 @@ export interface ResumenCaja {
 export class SesionCajeroService {
   private http = inject(HttpClient);
   private appState = inject(AppStateService);
-  private apiPath = 'http://localhost:8080';
+  private apiPath = 'http://100.59.206.24:8081';
 
   cerrarSesionCajero(data: LogoutCashierRequest): Observable<CierreCajeroResponse> {
     return this.http.post<CierreCajeroResponse>(`${this.apiPath}/api/cierre_cajero`, data);

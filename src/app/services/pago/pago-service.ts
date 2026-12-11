@@ -10,7 +10,7 @@ import { Pago, PagoById } from '../../schemas/pago';
 })
 export class PagoService {
   private http = inject(HttpClient);
-  private apiPath = 'http://localhost:8080';
+  private apiPath = 'http://100.59.206.24:8081';
 
   getListadoPagos({
     reservacionId,

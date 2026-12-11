@@ -17,7 +17,7 @@ import {
 })
 export class JiraService {
   private readonly http = inject(HttpClient);
-  private readonly apiPath = 'http://localhost:8080/api/jira/requests';
+  private readonly apiPath = 'http://100.59.206.24:8081/api/jira/requests';
 
   readonly catalog = signal<JiraCatalogOptionsResponse>(JIRA_FALLBACK_CATALOG);
   readonly catalogLoading = signal(false);

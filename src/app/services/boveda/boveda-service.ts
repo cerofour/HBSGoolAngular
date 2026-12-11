@@ -28,7 +28,7 @@ export interface CreateMovimientoRequest {
 })
 export class BovedaService {
   private http = inject(HttpClient);
-  private apiPath = 'http://localhost:8080';
+  private apiPath = 'http://100.59.206.24:8081';
 
   getBoveda(): Observable<BovedaResponse> {
     return this.http.get<BovedaResponse>(`${this.apiPath}/api/boveda`);

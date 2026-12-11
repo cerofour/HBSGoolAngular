@@ -19,7 +19,7 @@ export interface SesionCajeroResponse {
 export class InicioSesionCajeroService {
 
   private http = inject(HttpClient);
-  private apiPath = 'http://localhost:8080';
+  private apiPath = 'http://100.59.206.24:8081';
 
   iniciarSesionCajero(data: CreateCashierSessionRequest): Observable<SesionCajeroResponse> {
     return this.http.post<SesionCajeroResponse>(

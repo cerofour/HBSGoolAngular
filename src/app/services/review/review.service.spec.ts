@@ -54,7 +54,7 @@ describe('ReviewService', () => {
       expect(resp).toEqual(mockResponse);
     });
 
-    const req = httpMock.expectOne((request) => request.url.includes('http://localhost:8080/api/reviews'));
+    const req = httpMock.expectOne((request) => request.url.includes('http://100.59.206.24:8081/api/reviews'));
 
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('page')).toBe('0');

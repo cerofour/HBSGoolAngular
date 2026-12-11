@@ -8,7 +8,7 @@ import { CashierDTO, RegisterCashierResult, RegisterRequestDTO } from '../../sch
 })
 export class CajeroService {
   private http = inject(HttpClient);
-  private apiPath = 'http://localhost:8080'; 
+  private apiPath = 'http://100.59.206.24:8081'; 
 
   createCashier(data: RegisterRequestDTO): Observable<RegisterCashierResult> {
     return this.http.post<RegisterCashierResult>(`${this.apiPath}/api/cajero`, data);

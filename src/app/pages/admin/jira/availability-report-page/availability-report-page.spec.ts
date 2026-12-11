@@ -8,7 +8,7 @@ describe('AvailabilityReportPage', () => {
   let component: AvailabilityReportPage;
   let fixture: ComponentFixture<AvailabilityReportPage>;
   let httpMock: HttpTestingController;
-  const baseUrl = 'http://localhost:8080/api/jira/requests';
+  const baseUrl = 'http://100.59.206.24:8081/api/jira/requests';
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

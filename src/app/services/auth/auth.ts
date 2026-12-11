@@ -17,7 +17,7 @@ export class AuthService {
   private storage = inject(StorageService);
   private route = inject(Router);
 
-  private apiPath = "http://localhost:8080";
+  private apiPath = "http://100.59.206.24:8081";
 
   login(email: string, password: string): Observable<LoginResponse> {
 
